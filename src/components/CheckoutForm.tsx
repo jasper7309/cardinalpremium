@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react';
 import { X, Lock } from 'lucide-react';
 import { CheckoutFormData } from '../types/order';
+import { formatNaira } from '../utils/product';
 
 interface CheckoutFormProps {
   onSubmit: (data: CheckoutFormData) => void;
   onCancel: () => void;
   initialData?: Partial<CheckoutFormData>;
   loading?: boolean;
+  orderSummary?: {
+    itemCount: number;
+    subtotal: number;
+    tax: number;
+    total: number;
+  };
 }
 
 const NIGERIAN_STATES = [
@@ -17,7 +24,13 @@ const NIGERIAN_STATES = [
   'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
 ];
 
-export default function CheckoutForm({ onSubmit, onCancel, initialData, loading }: CheckoutFormProps) {
+export default function CheckoutForm({
+  onSubmit,
+  onCancel,
+  initialData,
+  loading,
+  orderSummary,
+}: CheckoutFormProps) {
   const [formData, setFormData] = useState<CheckoutFormData>({
     fullName: initialData?.fullName || '',
     email: initialData?.email || '',
@@ -54,7 +67,8 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
         return '';
       case 'email':
         if (!value.trim()) return 'Please enter your email address.';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return 'Enter an email address in the format you@example.com.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))
+          return 'Enter an email address in the format you@example.com.';
         return '';
       case 'phone':
         if (!value.trim()) return 'Please enter your phone number.';
@@ -77,7 +91,9 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
 
@@ -87,7 +103,9 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
     const error = validateField(name as keyof CheckoutFormData, value);
@@ -99,7 +117,13 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
 
     const newErrors: Partial<Record<keyof CheckoutFormData, string>> = {};
     const requiredFields: (keyof CheckoutFormData)[] = [
-      'fullName', 'email', 'phone', 'streetAddress', 'city', 'state', 'postalCode',
+      'fullName',
+      'email',
+      'phone',
+      'streetAddress',
+      'city',
+      'state',
+      'postalCode',
     ];
 
     requiredFields.forEach((field) => {
@@ -127,7 +151,7 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
     touched[name] && errors[name] ? errors[name] : '';
 
   const inputClass = (name: keyof CheckoutFormData) =>
-    `w-full bg-white border px-4 py-3 text-sm text-obsidian placeholder:text-stone/60 focus:outline-none transition-colors disabled:opacity-50 disabled:bg-soft ${
+    `w-full bg-white border px-4 py-3 text-base sm:text-sm text-obsidian placeholder:text-stone/60 focus:outline-none transition-colors disabled:opacity-50 disabled:bg-soft ${
       fieldError(name)
         ? 'border-red-700 focus:border-red-700'
         : 'border-obsidian/20 focus:border-obsidian'
@@ -141,7 +165,7 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
       aria-label="Checkout details"
     >
       <div className="bg-white w-full max-w-2xl min-h-screen sm:min-h-0 sm:my-8 border-0 sm:border border-obsidian/15 flex flex-col animate-fadeIn">
-        <div className="sticky top-0 bg-white border-b border-ivory px-6 py-5 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white border-b border-ivory px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between z-10">
           <div>
             <p className="label-uppercase text-stone mb-1">Checkout</p>
             <h2 className="font-display text-2xl sm:text-3xl font-medium text-obsidian">
@@ -159,7 +183,25 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex-1 px-6 py-8 space-y-8">
+        <form onSubmit={handleSubmit} noValidate className="flex-1 px-5 sm:px-6 py-6 sm:py-8 space-y-8">
+          {/* Compact Order Summary */}
+          {orderSummary && (
+            <div className="bg-soft p-4 sm:p-5 border border-obsidian/10 space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between text-obsidian/80">
+                <span>Subtotal ({orderSummary.itemCount} {orderSummary.itemCount === 1 ? 'item' : 'items'})</span>
+                <span className="tabular-nums">{formatNaira(orderSummary.subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-obsidian/80">
+                <span>VAT (7.5%)</span>
+                <span className="tabular-nums">{formatNaira(orderSummary.tax)}</span>
+              </div>
+              <div className="pt-2 mt-2 border-t border-obsidian/10 flex justify-between font-medium text-obsidian">
+                <span className="uppercase tracking-[0.12em] text-[11px]">Total Due</span>
+                <span className="tabular-nums">{formatNaira(orderSummary.total)}</span>
+              </div>
+            </div>
+          )}
+
           {/* Contact Information */}
           <fieldset className="space-y-4">
             <legend className="label-uppercase text-obsidian pb-2 border-b border-ivory w-full mb-2">
@@ -429,7 +471,7 @@ export default function CheckoutForm({ onSubmit, onCancel, initialData, loading 
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary flex-1"
+              className="btn-primary flex-1 py-4"
             >
               <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
               {loading ? 'Redirecting to Paystack...' : 'Proceed to Payment'}

@@ -4,7 +4,7 @@ import { Package, Edit2, Save, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { getUserOrders, getUserProfile, updateUserProfile } from '../services/orders';
 import { OrderWithItems, UserProfile as UserProfileType } from '../types/order';
-import { formatNaira } from '../utils/product';
+import { formatNaira, optimizeCloudinaryUrl } from '../utils/product';
 import AuthModal from '../components/AuthModal';
 
 export default function UserProfile() {
@@ -282,11 +282,11 @@ export default function UserProfile() {
                       <div className="space-y-3">
                         {order.items.map((item) => (
                           <div key={item.id} className="flex items-center gap-4">
-                            <div className="w-16 aspect-[4/5] bg-soft p-2 flex-shrink-0 flex items-center justify-center">
+                            <div className="w-16 aspect-[3/4] bg-soft flex-shrink-0 overflow-hidden">
                               <img
-                                src={item.product_image_url}
+                                src={optimizeCloudinaryUrl(item.product_image_url, 240)}
                                 alt={item.product_name}
-                                className="w-full h-full object-contain"
+                                className="w-full h-full object-cover object-top"
                               />
                             </div>
                             <div className="flex-1 min-w-0">

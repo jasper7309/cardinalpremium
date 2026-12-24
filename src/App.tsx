@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { Product } from './types/product';
 import { getAllProducts } from './services/products';
+import { selectHomepageProducts } from './utils/product';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import CollectionGrid from './components/CollectionGrid';
@@ -50,7 +51,7 @@ function HomePage() {
     };
   }, []);
 
-  const featuredProducts = products.slice(0, 4);
+  const featuredProducts = selectHomepageProducts(products, 8);
 
   return (
     <>
@@ -58,10 +59,10 @@ function HomePage() {
 
       <CollectionGrid products={products} loading={loading} />
 
-      {/* Section C: Best Sellers / Featured Essentials */}
+      {/* Section C: Best Sellers / Signature Essentials */}
       <section className="py-20 sm:py-24 lg:py-28 bg-white border-t border-ivory">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 lg:mb-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 sm:mb-14 lg:mb-16">
             <div>
               <p className="label-uppercase text-stone mb-3">Best Sellers</p>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium text-obsidian leading-[1.08]">
@@ -82,7 +83,7 @@ function HomePage() {
             allProducts={products}
             columns={4}
             loading={loading}
-            skeletonCount={4}
+            skeletonCount={8}
           />
         </div>
       </section>

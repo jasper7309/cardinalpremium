@@ -22,18 +22,18 @@ export default function BrandStory() {
           <div className="lg:col-span-5 lg:col-start-8 space-y-6 lg:space-y-8">
             <p className="label-uppercase text-stone">Brand Philosophy</p>
 
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium text-obsidian leading-[1.08] uppercase">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[52px] font-medium text-obsidian leading-[1.06] uppercase max-w-md">
               More Than the First Layer.
             </h2>
 
             <div className="w-12 h-px bg-espresso" aria-hidden="true" />
 
-            <div className="space-y-5 text-sm sm:text-[15px] text-obsidian/80 leading-[1.75] max-w-md">
+            <div className="space-y-4 text-sm sm:text-[15px] text-obsidian/80 leading-[1.8] max-w-[44ch]">
               <p>
-                What you wear underneath shapes how everything else sits, moves, and feels. Yet everyday essentials are often the last piece considered.
+                What sits closest to the skin shapes how the rest of your wardrobe feels. Comfort, ease, and composure begin underneath.
               </p>
               <p>
-                Cardinal Premiums focuses on getting the foundation right — clean silhouettes, dependable softness, and breathable comfort built for daily wear without unnecessary noise.
+                Cardinal Premiums focuses on getting the essentials right — balanced cuts, dependable softness, and breathable wear designed to move quietly through every day.
               </p>
             </div>
 

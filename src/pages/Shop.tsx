@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { Product } from '../types/product';
 import { getAllProducts } from '../services/products';
-import { parsePrice, formatNairaCompact } from '../utils/product';
+import { parsePrice, formatNairaCompact, sortSizes } from '../utils/product';
 import ProductGrid from '../components/ProductGrid';
 
 type SortOption = 'newest' | 'price-asc' | 'price-desc';
@@ -60,18 +60,9 @@ export default function Shop() {
   }, [products]);
 
   const availableSizes = useMemo(() => {
-    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
     const set = new Set<string>();
     products.forEach((p) => p.sizes?.forEach((s) => set.add(s)));
-    const sorted = Array.from(set).sort((a, b) => {
-      const ia = order.indexOf(a);
-      const ib = order.indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b);
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-    return ['All', ...sorted];
+    return ['All', ...sortSizes(Array.from(set))];
   }, [products]);
 
   const priceBounds = useMemo(() => {
@@ -262,16 +253,49 @@ export default function Shop() {
         </header>
 
         {/* Toolbar */}
-        <div className="flex items-center justify-between gap-4 py-5 border-b border-ivory mb-10">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-4 sm:py-5 border-b border-ivory mb-8 sm:mb-10">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-obsidian border border-obsidian/20 px-4 py-2.5"
+              className="lg:hidden inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-obsidian border border-obsidian/20 px-4 py-2.5 min-h-[40px]"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
               Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
             </button>
+
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                onClick={() => updateParam('category', null)}
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] bg-soft text-obsidian px-3 py-1.5 hover:bg-ivory transition-colors"
+              >
+                {selectedCategory}
+                <X className="w-3 h-3" />
+              </button>
+            )}
+
+            {selectedSize !== 'All' && (
+              <button
+                type="button"
+                onClick={() => updateParam('size', null)}
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] bg-soft text-obsidian px-3 py-1.5 hover:bg-ivory transition-colors"
+              >
+                Size {selectedSize}
+                <X className="w-3 h-3" />
+              </button>
+            )}
+
+            {maxPrice !== null && maxPrice < priceBounds.max && (
+              <button
+                type="button"
+                onClick={() => setMaxPrice(null)}
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] bg-soft text-obsidian px-3 py-1.5 hover:bg-ivory transition-colors"
+              >
+                Up to {formatNairaCompact(maxPrice)}
+                <X className="w-3 h-3" />
+              </button>
+            )}
 
             {searchQuery.trim() && (
               <button
@@ -293,7 +317,7 @@ export default function Shop() {
               id="shop-sort"
               value={sortBy}
               onChange={(e) => updateParam('sort', e.target.value)}
-              className="bg-transparent border border-obsidian/20 px-3 py-2 text-xs text-obsidian focus:border-obsidian focus:outline-none cursor-pointer"
+              className="bg-transparent border border-obsidian/20 px-3 py-2 min-h-[40px] text-xs text-obsidian focus:border-obsidian focus:outline-none cursor-pointer"
             >
               <option value="newest">Newest</option>
               <option value="price-asc">Price: Low to High</option>

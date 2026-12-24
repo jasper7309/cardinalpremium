@@ -4,6 +4,7 @@ import { Menu, X, Search, User, ShoppingBag, LogOut, Package, ArrowRight } from 
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { getAllProducts } from '../services/products';
+import { getProductDisplayImages } from '../utils/product';
 import { Product } from '../types/product';
 import AuthModal from './AuthModal';
 
@@ -216,7 +217,7 @@ export default function Header() {
               }`}
               aria-label="Cardinal Premiums Home"
             >
-              <span className="font-display text-lg sm:text-xl lg:text-[22px] font-medium tracking-[0.22em] uppercase">
+              <span className="font-display text-[15px] sm:text-xl lg:text-[22px] font-medium tracking-[0.16em] sm:tracking-[0.22em] uppercase">
                 Cardinal Premiums
               </span>
             </Link>
@@ -385,27 +386,34 @@ export default function Header() {
 
                   {searchResults.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
-                      {searchResults.map((product) => (
-                        <Link
-                          key={product.id}
-                          to={`/product/${product.id}`}
-                          onClick={() => setSearchOpen(false)}
-                          className="group"
-                        >
-                          <div className="aspect-[4/5] bg-soft overflow-hidden mb-2.5 flex items-center justify-center p-3">
-                            <img
-                              src={product.image_url}
-                              alt={product.name}
-                              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                              loading="lazy"
-                            />
-                          </div>
-                          <p className="text-xs font-medium text-obsidian line-clamp-1 group-hover:text-espresso transition-colors">
-                            {product.name}
-                          </p>
-                          <p className="text-xs text-stone mt-0.5">{product.price}</p>
-                        </Link>
-                      ))}
+                      {searchResults.map((product) => {
+                        const display = getProductDisplayImages(product, 500);
+                        return (
+                          <Link
+                            key={product.id}
+                            to={`/product/${product.id}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="group"
+                          >
+                            <div className="aspect-[3/4] bg-soft overflow-hidden mb-2.5">
+                              <img
+                                src={display.leadUrl}
+                                alt={product.name}
+                                className={`w-full h-full group-hover:scale-[1.03] transition-transform duration-500 ${
+                                  display.leadIsOnModel
+                                    ? 'object-cover object-top'
+                                    : 'object-contain bg-white p-3'
+                                }`}
+                                loading="lazy"
+                              />
+                            </div>
+                            <p className="text-xs font-medium text-obsidian line-clamp-1 group-hover:text-espresso transition-colors">
+                              {product.name}
+                            </p>
+                            <p className="text-xs text-stone mt-0.5 tabular-nums">{product.price}</p>
+                          </Link>
+                        );
+                      })}
                     </div>
                   ) : (
                     <p className="text-sm text-stone py-6 text-center">

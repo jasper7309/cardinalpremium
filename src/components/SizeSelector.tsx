@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Ruler, X } from 'lucide-react';
+import { sortSizes } from '../utils/product';
 
 interface SizeSelectorProps {
   sizes: string[];
@@ -18,14 +19,17 @@ const SIZE_GUIDE_ROWS = [
 
 export default function SizeSelector({ sizes, selectedSize, onSelect, error }: SizeSelectorProps) {
   const [guideOpen, setGuideOpen] = useState(false);
+  const sortedSizes = useMemo(() => sortSizes(sizes), [sizes]);
 
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className="label-uppercase text-obsidian">Size</span>
-          {selectedSize && (
+          {selectedSize ? (
             <span className="text-xs text-stone">— {selectedSize}</span>
+          ) : (
+            <span className="text-xs text-stone">— Select</span>
           )}
         </div>
         <button
@@ -39,11 +43,11 @@ export default function SizeSelector({ sizes, selectedSize, onSelect, error }: S
       </div>
 
       <div
-        className="grid grid-cols-5 gap-2"
+        className={`grid gap-2 ${sortedSizes.length <= 4 ? 'grid-cols-4' : 'grid-cols-5'}`}
         role="radiogroup"
         aria-label="Select size"
       >
-        {sizes.map((size) => {
+        {sortedSizes.map((size) => {
           const isSelected = selectedSize === size;
           return (
             <button
@@ -52,7 +56,7 @@ export default function SizeSelector({ sizes, selectedSize, onSelect, error }: S
               role="radio"
               aria-checked={isSelected}
               onClick={() => onSelect(size)}
-              className={`min-h-[46px] px-2 text-xs font-medium uppercase tracking-[0.1em] border transition-colors ${
+              className={`min-h-[48px] px-2 text-xs font-medium uppercase tracking-[0.1em] border transition-colors ${
                 isSelected
                   ? 'border-obsidian bg-obsidian text-white'
                   : 'border-obsidian/20 bg-white text-obsidian hover:border-obsidian'

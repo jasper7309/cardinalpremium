@@ -308,6 +308,7 @@ export default function Cart() {
           onCancel={() => setShowCheckoutForm(false)}
           initialData={checkoutFormData}
           loading={checkoutLoading}
+          orderSummary={{ itemCount, subtotal, tax, total }}
         />
       )}
 

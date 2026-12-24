@@ -19,8 +19,8 @@ export default function ProductGrid({
 }: ProductGridProps) {
   const gridCols =
     columns === 3
-      ? 'grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12'
-      : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12';
+      ? 'grid-cols-2 md:grid-cols-3 gap-x-3.5 gap-y-9 sm:gap-x-6 sm:gap-y-12'
+      : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-9 sm:gap-x-6 sm:gap-y-12';
 
   const variantSource = allProducts || products;
 
@@ -29,13 +29,13 @@ export default function ProductGrid({
       <div className={`grid ${gridCols}`}>
         {Array.from({ length: skeletonCount }).map((_, idx) => (
           <div key={idx} className="flex flex-col">
-            <div className="aspect-[4/5] w-full bg-soft animate-pulse" />
+            <div className="aspect-[3/4] w-full bg-soft animate-pulse" />
             <div className="pt-4 space-y-2">
               <div className="flex justify-between gap-4">
                 <div className="h-3.5 w-2/3 bg-soft animate-pulse" />
-                <div className="h-3.5 w-16 bg-soft animate-pulse" />
+                <div className="h-3.5 w-14 bg-soft animate-pulse" />
               </div>
-              <div className="h-3 w-1/3 bg-soft animate-pulse" />
+              <div className="h-3 w-1/2 bg-soft animate-pulse" />
             </div>
           </div>
         ))}
@@ -47,13 +47,14 @@ export default function ProductGrid({
     <div className={`grid ${gridCols}`}>
       {products.map((product) => {
         const variants = getRealColorVariants(product, variantSource);
-        const colorDots = variants.length > 1
-          ? variants.slice(0, 5).map((v) => ({
-              label: v.color.label,
-              hex: v.color.hex,
-              active: v.product.id === product.id,
-            }))
-          : undefined;
+        const colorDots =
+          variants.length > 1
+            ? variants.slice(0, 5).map((v) => ({
+                label: v.color.label,
+                hex: v.color.hex,
+                active: v.product.id === product.id,
+              }))
+            : undefined;
 
         return (
           <ProductCard

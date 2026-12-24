@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Product } from '../types/product';
 import { getAllProducts, getProductById } from '../services/products';
+import { getProductDisplayImages } from '../utils/product';
 import ProductGallery from '../components/ProductGallery';
 import ProductDetails from '../components/ProductDetails';
 import ProductGrid from '../components/ProductGrid';
@@ -63,13 +64,18 @@ export default function ProductDetail() {
     return [...sameCategory, ...rest].slice(0, 4);
   }, [product, allProducts]);
 
+  const displayImages = useMemo(
+    () => (product ? getProductDisplayImages(product, 1100) : null),
+    [product]
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white pt-28 pb-20">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="h-3 w-48 bg-soft animate-pulse mb-10" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-            <div className="lg:col-span-7 aspect-[4/5] bg-soft animate-pulse" />
+            <div className="lg:col-span-7 aspect-[3/4] bg-soft animate-pulse" />
             <div className="lg:col-span-5 space-y-5">
               <div className="h-3 w-20 bg-soft animate-pulse" />
               <div className="h-10 w-3/4 bg-soft animate-pulse" />
@@ -82,7 +88,7 @@ export default function ProductDetail() {
     );
   }
 
-  if (error || !product) {
+  if (error || !product || !displayImages) {
     return (
       <div className="min-h-screen bg-white pt-32 pb-24">
         <div className="max-w-xl mx-auto px-5 text-center space-y-5">
@@ -104,16 +110,11 @@ export default function ProductDetail() {
     );
   }
 
-  const galleryImages = [
-    product.image_url,
-    ...(product.secondary_image_url ? [product.secondary_image_url] : []),
-  ];
-
   return (
-    <div className="min-h-screen bg-white pt-24 sm:pt-28 pb-20 lg:pb-28">
+    <div className="min-h-screen bg-white pt-24 sm:pt-28 pb-28 lg:pb-28">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-8 sm:mb-10">
+        <nav aria-label="Breadcrumb" className="mb-7 sm:mb-10">
           <ol className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone">
             <li>
               <Link to="/" className="hover:text-obsidian transition-colors">
@@ -141,9 +142,9 @@ export default function ProductDetail() {
         </nav>
 
         {/* Product Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-20 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 xl:gap-20 items-start">
           <div className="lg:col-span-7">
-            <ProductGallery images={galleryImages} productName={product.name} />
+            <ProductGallery slides={displayImages.gallery} productName={product.name} />
           </div>
 
           <div className="lg:col-span-5">
@@ -153,7 +154,7 @@ export default function ProductDetail() {
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <section className="mt-24 pt-16 border-t border-ivory">
+          <section className="mt-20 sm:mt-24 pt-14 sm:pt-16 border-t border-ivory">
             <div className="flex items-end justify-between gap-4 mb-10">
               <div>
                 <p className="label-uppercase text-stone mb-2">Continue Exploring</p>

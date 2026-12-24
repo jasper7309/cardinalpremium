@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../types/product';
 import { useCart } from '../contexts/CartContext';
+import { getProductDisplayImages, sortSizes } from '../utils/product';
 import SizeSelector from './SizeSelector';
 
 interface ProductModalProps {
@@ -11,7 +12,9 @@ interface ProductModalProps {
 }
 
 export default function ProductModal({ product, onClose }: ProductModalProps) {
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0] || '');
+  const sortedSizes = sortSizes(product.sizes);
+  const display = getProductDisplayImages(product, 800);
+  const [selectedSize, setSelectedSize] = useState(sortedSizes[0] || '');
   const [adding, setAdding] = useState(false);
   const { addToCart } = useCart();
 
@@ -48,11 +51,15 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
         </div>
 
         <div className="p-6 sm:p-8 grid md:grid-cols-2 gap-8 items-start">
-          <div className="aspect-[4/5] bg-soft p-6 flex items-center justify-center">
+          <div className="aspect-[3/4] bg-soft overflow-hidden">
             <img
-              src={product.image_url}
+              src={display.leadUrl}
               alt={product.name}
-              className="w-full h-full object-contain"
+              className={`w-full h-full ${
+                display.leadIsOnModel
+                  ? 'object-cover object-top'
+                  : 'object-contain bg-white p-6'
+              }`}
             />
           </div>
 
@@ -83,7 +90,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                   product_id: product.id,
                   product_name: product.name,
                   product_price: product.price,
-                  product_image_url: product.image_url,
+                  product_image_url: product.secondary_image_url || product.image_url,
                   size: selectedSize || 'Standard',
                   quantity: 1,
                 });
